@@ -115,7 +115,7 @@ jobs:
             --env STAGE_REGISTRY_ENDPOINT \
             kdm-ci provisioning-tests | tee ./build/provtest_output.txt
         env:
-          LAST_COMMUNITY_RANCHER: v2.13.99
+          LAST_COMMUNITY_RANCHER: v2.13.3
           CATTLE_AGENT_IMAGE: rancher/rancher-agent:v2.13-head
           V2PROV_TEST_DIST: ${{ matrix.dist }}
           V2PROV_TEST_RUN_REGEX: ${{ matrix.test-regex }}
