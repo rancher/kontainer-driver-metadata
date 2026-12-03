@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"strings"
 
+	blangsemver "github.com/blang/semver"
 	utiliies "github.com/rancher/kontainer-driver-metadata/pkg"
 	"github.com/rancher/kontainer-driver-metadata/pkg/data"
 	"github.com/sirupsen/logrus"
@@ -102,6 +103,9 @@ func validateDistro(distro string, dev, released data.Data) error {
 			if !ok {
 				return err
 			}
+			if err := validateRancherCompatibility(release); err != nil {
+				return fmt.Errorf("release %q: %w", release["version"], err)
+			}
 			if err := validateRKE2Charts(release); err != nil {
 				logrus.Infof("the release: %v", release)
 				return fmt.Errorf("failed to validate RKE2 charts: %v", err)
@@ -122,12 +126,45 @@ func validateDistro(distro string, dev, released data.Data) error {
 			if !ok {
 				return errors.New("failed to parse map")
 			}
+			if err := validateRancherCompatibility(release); err != nil {
+				return fmt.Errorf("release %q: %w", release["version"], err)
+			}
 			if err := validateEncryptedKeyRotation(release); err != nil {
 				return fmt.Errorf("failed to validate k3s encrypted key rotation: %w", err)
 			}
 		}
 	}
 	return nil
+}
+
+func validateRancherCompatibility(release map[string]interface{}) error {
+	const minField = "minChannelServerVersion"
+	const maxField = "maxChannelServerVersion"
+	minimum, err := parseRancherVersion(release, minField)
+	if err != nil {
+		return err
+	}
+	maximum, err := parseRancherVersion(release, maxField)
+	if err != nil {
+		return err
+	}
+	if minimum.GT(maximum) {
+		return fmt.Errorf("%s %q is greater than %s %q", minField, release[minField], maxField, release[maxField])
+	}
+	return nil
+}
+
+func parseRancherVersion(release map[string]interface{}, field string) (blangsemver.Version, error) {
+	value, ok := release[field].(string)
+	if !ok {
+		return blangsemver.Version{}, fmt.Errorf("%s must be a version string", field)
+	}
+	// Match the parser used by Rancher's channel server when filtering releases.
+	version, err := blangsemver.ParseTolerant(value)
+	if err != nil {
+		return blangsemver.Version{}, fmt.Errorf("invalid %s %q: %w", field, value, err)
+	}
+	return version, nil
 }
 
 func validateEncryptedKeyRotation(release map[string]interface{}) error {
