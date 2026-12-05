@@ -38,6 +38,7 @@ replace (
 )
 
 require (
+	github.com/blang/semver v3.5.1+incompatible
 	github.com/sirupsen/logrus v1.9.4
 	golang.org/x/mod v0.29.0
 	k8s.io/apimachinery v0.35.3
