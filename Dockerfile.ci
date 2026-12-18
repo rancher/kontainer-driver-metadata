@@ -1,4 +1,4 @@
-ARG RANCHER_VERSION=v2.16-head
+ARG RANCHER_VERSION=head
 
 FROM rancher/rancher:$RANCHER_VERSION AS rancher
 
