@@ -105,12 +105,10 @@ cd "$RANCHER_DIR"
 # Remove superfluous check for UI only bumps in this context
 sed -i -e '3,5d' ./scripts/provisioning-tests
 
-export CATTLE_AGENT_IMAGE=${CATTLE_AGENT_IMAGE:-rancher/rancher-agent:v2.15-head}
-
 # KDM doesn't rebuild the agent, so we need to pull the image to ensure it exists locally for provisioning tests
 # which expect it to be in the pull through registry cache. Now that Rancher enforces the registry cache the agent must always
 # be present.
 docker pull ${CATTLE_AGENT_IMAGE}
-docker image tag ${CATTLE_AGENT_IMAGE} 172.17.0.2:5050/rancher/rancher-agent:v2.16-head
+docker image tag ${CATTLE_AGENT_IMAGE} 172.17.0.2:5050/${CATTLE_AGENT_IMAGE}
 
 ./scripts/provisioning-tests

@@ -54,6 +54,8 @@ jobs:
       matrix: ${{ steps.build.outputs.matrix }}
       count: ${{ steps.build.outputs.count }}
       k8s-minors: ${{ steps.build.outputs.k8s-minors }}
+      last-community-rancher: ${{ steps.build.outputs.last-community-rancher }}
+      cattle-agent-image: ${{ steps.build.outputs.cattle-agent-image }}
     steps:
       - name: Checkout code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -62,18 +64,23 @@ jobs:
           persist-credentials: false
       - name: Build matrix
         id: build
+        shell: bash
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           TARGET_BRANCH: ${{ github.base_ref || github.ref_name }}
           EXPLICIT_SCOPES: "kdm"
-          K8S_MINORS: "[35, 36, 37]"
         run: |
           set -eo pipefail
 
           if [ -z "$EXPLICIT_SCOPES" ]; then
             export ALL=1
           fi
+
+          source ./scripts/version
+          : "${LAST_COMMUNITY_RANCHER:?Set LAST_COMMUNITY_RANCHER in scripts/version}"
+          : "${CATTLE_AGENT_IMAGE:?Set CATTLE_AGENT_IMAGE in scripts/version}"
+          K8S_MINORS="[$K8S_MINORS]"
 
           MATRIX="$(bash ./scripts/fetch-provisioning-matrix)"
 
@@ -116,6 +123,8 @@ jobs:
             echo "matrix=$MATRIX"
             echo "count=$COUNT"
             echo "k8s-minors=$(echo "$K8S_MINORS" | jq -c .)"
+            echo "last-community-rancher=$LAST_COMMUNITY_RANCHER"
+            echo "cattle-agent-image=$CATTLE_AGENT_IMAGE"
           } >> "$GITHUB_OUTPUT"
 
           echo "event=$EVENT_NAME, entries=$COUNT"
@@ -229,8 +238,8 @@ jobs:
             --env CI \
             --env STAGE_REGISTRY_ENDPOINT \
             kdm-ci provisioning-tests | tee ./build/provtest_output.txt
-        env:  
-          LAST_COMMUNITY_RANCHER: v2.16.99
+        env:
+          LAST_COMMUNITY_RANCHER: ${{ needs.setup-matrix.outputs.last-community-rancher }}
           V2PROV_TEST_DIST: ${{ matrix.shard.V2PROV_TEST_DIST }}
           V2PROV_TEST_RUN_REGEX: ${{ matrix.shard.V2PROV_TEST_RUN_REGEX }}
           V2PROV_TEST_PARALLELISM: ${{ matrix.shard.V2PROV_TEST_PARALLELISM }}
@@ -240,7 +249,7 @@ jobs:
           SOME_K8S_VERSION: ${{ env.FORCE_PROVISIONING_VERSION }}
           PREV_COMMIT_PR_SHA: ${{ github.event.pull_request.base.sha }}
           PREV_COMMIT_PUSH_SHA: ${{ github.event.before }}
-          CATTLE_AGENT_IMAGE: "rancher/rancher-agent:v2.16-head"
+          CATTLE_AGENT_IMAGE: ${{ needs.setup-matrix.outputs.cattle-agent-image }}
       - name: Move test results for upload
         if: always()
         id: test_output
