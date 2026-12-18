@@ -6299,7 +6299,7 @@ releases:
     featureVersions: *featureVersions-v1
   - version: v1.36.1+rke2r2
     minChannelServerVersion: v2.15.0-alpha1
-    maxChannelServerVersion: v2.16.99
+    maxChannelServerVersion: v2.17.99
     charts: &chartsv1-36-1-rke2r2
       <<: *chartsv1-35-4-rke2r1
       rancher-vsphere-cpi:
@@ -6356,7 +6356,7 @@ releases:
     featureVersions: *featureVersions-v1
   - version: v1.36.2+rke2r1
     minChannelServerVersion: v2.15.0-alpha1
-    maxChannelServerVersion: v2.16.99
+    maxChannelServerVersion: v2.17.99
     charts: &chartsv1-36-2-rke2r1
       <<: *chartsv1-36-1-rke2r2
       rke2-coredns:
@@ -6399,7 +6399,7 @@ releases:
     featureVersions: *featureVersions-v1
   - version: v1.36.3+rke2r1
     minChannelServerVersion: v2.15.0-alpha1
-    maxChannelServerVersion: v2.16.99
+    maxChannelServerVersion: v2.17.99
     charts: &chartsv1-36-3-rke2r1
       <<: *chartsv1-36-2-rke2r1
       rancher-vsphere-cpi:
@@ -6462,7 +6462,7 @@ releases:
     featureVersions: *featureVersions-v1
   - version: v1.36.4+rke2r1
     minChannelServerVersion: v2.15.0-alpha1
-    maxChannelServerVersion: v2.16.99
+    maxChannelServerVersion: v2.17.99
     charts: &chartsv1-36-4-rke2r1
       <<: *chartsv1-36-3-rke2r1
       rke2-coredns:
@@ -6505,7 +6505,7 @@ releases:
     featureVersions: *featureVersions-v1
   - version: v1.36.5+rke2r1
     minChannelServerVersion: v2.15.0-alpha1
-    maxChannelServerVersion: v2.16.99
+    maxChannelServerVersion: v2.17.99
     charts: &chartsv1-36-5-rke2r1
       <<: *chartsv1-36-4-rke2r1
       rke2-coredns:
@@ -6563,7 +6563,7 @@ releases:
     featureVersions: *featureVersions-v1
   - version: v1.36.6+rke2r1
     minChannelServerVersion: v2.15.0-alpha1
-    maxChannelServerVersion: v2.16.99
+    maxChannelServerVersion: v2.17.99
     charts: &chartsv1-36-6-rke2r1
       <<: *chartsv1-36-5-rke2r1
       rke2-multus:
@@ -6618,7 +6618,7 @@ releases:
     featureVersions: *featureVersions-v1
   - version: v1.36.6+rke2r2
     minChannelServerVersion: v2.15.0-alpha1
-    maxChannelServerVersion: v2.16.99
+    maxChannelServerVersion: v2.17.99
     charts: &chartsv1-36-6-rke2r2
       <<: *chartsv1-36-6-rke2r1
       rke2-ingress-nginx:
@@ -6637,7 +6637,7 @@ releases:
     featureVersions: *featureVersions-v1
   - version: v1.36.7+rke2r1
     minChannelServerVersion: v2.15.0-alpha1
-    maxChannelServerVersion: v2.16.99
+    maxChannelServerVersion: v2.17.99
     charts: &chartsv1-36-7-rke2r1
       <<: *chartsv1-36-6-rke2r2
       rke2-calico-crd:
@@ -6692,7 +6692,7 @@ releases:
     featureVersions: *featureVersions-v1
   - version: v1.37.0+rke2r1
     minChannelServerVersion: v2.16.0-alpha1
-    maxChannelServerVersion: v2.16.99
+    maxChannelServerVersion: v2.17.99
     charts: &chartsv1-37-0-rke2r1
       <<: *chartsv1-36-4-rke2r1
       rancher-vsphere-cpi:
@@ -6753,7 +6753,7 @@ releases:
     featureVersions: *featureVersions-v1
   - version: v1.37.1+rke2r1
     minChannelServerVersion: v2.15.0-alpha1
-    maxChannelServerVersion: v2.16.99
+    maxChannelServerVersion: v2.17.99
     charts: &chartsv1-37-1-rke2r1
       <<: *chartsv1-37-0-rke2r1
       rke2-ingress-nginx:
@@ -6787,7 +6787,7 @@ releases:
     featureVersions: *featureVersions-v1
   - version: v1.37.2+rke2r1
     minChannelServerVersion: v2.15.0-alpha1
-    maxChannelServerVersion: v2.16.99
+    maxChannelServerVersion: v2.17.99
     charts: &chartsv1-37-2-rke2r1
       <<: *chartsv1-37-1-rke2r1
       rancher-vsphere-cpi:
@@ -6851,7 +6851,7 @@ releases:
     featureVersions: *featureVersions-v1
   - version: v1.37.3+rke2r1
     minChannelServerVersion: v2.15.0-alpha1
-    maxChannelServerVersion: v2.16.99
+    maxChannelServerVersion: v2.17.99
     charts: &chartsv1-37-3-rke2r1
       <<: *chartsv1-37-2-rke2r1
       rke2-gateway-api-crd:

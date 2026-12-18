@@ -3,6 +3,7 @@
     "github>rancher/renovate-config#release"
   ],
   "baseBranchPatterns": [
+    "dev-v2.17",
     "dev-v2.16",
     "dev-v2.15",
     "dev-v2.14",
@@ -12,6 +13,14 @@
   ],
   "prHourlyLimit": 2,
   "packageRules": [
+    {
+      "matchBaseBranches": [
+        "dev-v2.16"
+      ],
+      "extends": [
+        "github>rancher/renovate-config//rancher-2.16#release"
+      ]
+    },
     {
       "matchBaseBranches": [
         "dev-v2.15"
