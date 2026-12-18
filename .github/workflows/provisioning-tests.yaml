@@ -79,13 +79,14 @@ jobs:
       - name: Remove BuildKit builder
         # The BuildKit builder container would auto-restart after `sudo systemctl restart docker`,
         # taking the 172.17.0.2 bridge IP before kdm-ci does. The registry-cache pod inside kdm-ci
-        # uses hostPort:5000, so the rancher provisioning-tests script hard-codes 172.17.0.2:5000
-        # as the registry address. Removing the builder here ensures kdm-ci is the first container
+        # uses hostPort:5000 (pull) and hostPort:5050 (push), so the rancher provisioning-tests script
+        # hard-codes 172.17.0.2:5000 or 172.17.0.2:5050 as the registry address. Removing the builder
+        # here ensures kdm-ci is the first container
         # on the bridge after Docker restarts and therefore gets 172.17.0.2.
         run: docker buildx rm
       - name: Configure Docker for cgroupfs/insecure-registry
         run: |
-          echo '{"insecure-registries": ["172.17.0.2:5000"]}' | sudo tee /etc/docker/daemon.json
+          echo '{"insecure-registries": ["172.17.0.2:5000", "172.17.0.2:5050"]}' | sudo tee /etc/docker/daemon.json
           sudo systemctl restart docker
           sudo docker info
       - name: Retrieve Registry Endpoint
