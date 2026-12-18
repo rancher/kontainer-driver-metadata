@@ -15,6 +15,14 @@
   "packageRules": [
     {
       "matchBaseBranches": [
+        "dev-v2.16"
+      ],
+      "extends": [
+        "github>rancher/renovate-config//rancher-2.16#release"
+      ]
+    },
+    {
+      "matchBaseBranches": [
         "dev-v2.15"
       ],
       "extends": [
