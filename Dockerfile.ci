@@ -7,15 +7,15 @@ FROM registry.suse.com/bci/golang:1.27
 # --- Tool installations (most expensive, no dependency on rancher content) ---
 ARG TARGETARCH=amd64
 ENV ARCH=${TARGETARCH}
-# renovate: datasource=github-digest depName=golangci/golangci-lint digestVersion=v1.64.8
-ENV GOLANGCI_LINT_REF=8b37f14162043f908949f1b363d061dc9ba713c0
+# renovate: datasource=github-digest depName=golangci/golangci-lint digestVersion=v2.16.0
+ENV GOLANGCI_LINT_REF=4142a21e995c290ebc506d2009f7d12be660f01d
 # renovate: datasource=github-digest depName=golang/tools digestVersion=v0.43.0
 ENV GOIMPORTS_REF=24a8e95f9d7ae2696f66314da5e50c0d98ccaa90
 
 RUN zypper -n install git docker vim less file curl wget jq awk ruby && rpm -e --nodeps --noscripts containerd
 RUN go install golang.org/x/tools/cmd/goimports@${GOIMPORTS_REF}
 RUN if [[ "${ARCH}" == "amd64" ]]; then \
-        go install github.com/golangci/golangci-lint/cmd/golangci-lint@${GOLANGCI_LINT_REF}; \
+        go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@${GOLANGCI_LINT_REF}; \
         # renovate: datasource=github-release-attachments depName=rancher/wharfie
         WHARFIE_VERSION=v0.6.1 && \
         # renovate: datasource=github-release-attachments depName=rancher/wharfie digestVersion=v0.6.1
