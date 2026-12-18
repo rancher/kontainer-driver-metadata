@@ -10,6 +10,7 @@ BASE_BRANCHES=(
   "dev-v2.14"
   "dev-v2.15"
   "dev-v2.16"
+  "dev-v2.17"
 )
 
 # Platforms to append
