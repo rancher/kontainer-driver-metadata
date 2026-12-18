@@ -110,4 +110,11 @@ cd "$RANCHER_DIR"
 sed -i -e '3,5d' ./scripts/provisioning-tests
 
 export CATTLE_AGENT_IMAGE=${CATTLE_AGENT_IMAGE:-rancher/rancher-agent:v2.16-head}
+
+# The Rancher script pushes any agent image other than :head to the registry-cache on port 5050.
+# The push fails when the image has no local tag with the registry prefix.
+if [ "${CATTLE_AGENT_IMAGE}" != "rancher/rancher-agent:head" ]; then
+  docker pull "${CATTLE_AGENT_IMAGE}"
+  docker tag "${CATTLE_AGENT_IMAGE}" "172.17.0.2:5050/${CATTLE_AGENT_IMAGE}"
+fi
 ./scripts/provisioning-tests
