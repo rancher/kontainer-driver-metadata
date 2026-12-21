@@ -37905,7 +37905,7 @@
       "type": "string"
      }
     },
-    "version": "v1.36.8+k3s1"
+    "version": "v1.36.7+k3s1"
    },
    {
     "agentArgs": {
@@ -38159,7 +38159,7 @@
       "type": "string"
      }
     },
-    "version": "v1.36.7+k3s1"
+    "version": "v1.36.8+k3s1"
    },
    {
     "agentArgs": {
@@ -39175,7 +39175,7 @@
       "type": "string"
      }
     },
-    "version": "v1.37.4+k3s1"
+    "version": "v1.37.3+k3s1"
    },
    {
     "agentArgs": {
@@ -39429,7 +39429,7 @@
       "type": "string"
      }
     },
-    "version": "v1.37.3+k3s1"
+    "version": "v1.37.4+k3s1"
    }
   ]
  },
