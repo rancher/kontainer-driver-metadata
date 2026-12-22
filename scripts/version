@@ -11,13 +11,21 @@ RANCHER_REF=${RANCHER_REF:-main}
 # _is_ associated with a release line, but an upstream branch likely won't exist yet.
 RANCHER_RELEASE_LINE="v2.17"
 
+# RANCHER_RELEASE_BRANCH tracks the release-v2.X branch associated with the current dev branch.
+# When a new dev branch is introduced, the corresponding release branch won't exist until final
+# release. This variable is used in the validation scripts to ensure the dev branch
+# hasn't dropped any released versions tracked by the latest release branch. This
+# should be bumped when the first release in the current RANCHER_RELEASE_LINE is merged
+# into the release branch. Until then, it's normal for this value to be one less than the
+# current dev branch.
+RANCHER_RELEASE_BRANCH="v2.16"
+
 # These should be updated once a new release branch is created, as we
 # typically add and drop a version. This drives what versions are used in
 # the provisioning tests.
 K8S_MINORS="37,36,35"
 
 # The oldest release branch that should run the daily check workflow.
-# This value only needs to be updated on the default branch, when it's created.
 # Additional branches that should have a daily check performed that are not in the
 # standard dev-v2.x and release-v2.x naming convention should be added directly to
 # .github/workflows/daily-version-check.yml.
