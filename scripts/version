@@ -1,10 +1,62 @@
 #!/bin/bash
 
+# Upstream rancher source for the provisioning tests and CI helper scripts.
+RANCHER_REPO=${RANCHER_REPO:-rancher/rancher}
+
+# N.B: This should only point to main for the latest release line. Other lines
+# should pin their version accordingly in order to run the proper CI scripts.
+RANCHER_REF=${RANCHER_REF:-main}
+
+# RANCHER_RELEASE_LINE exists in addition to RANCHER_REF as the latest branch
+# _is_ associated with a release line, but an upstream branch likely won't exist yet.
+RANCHER_RELEASE_LINE="v2.17"
+
+# RANCHER_RELEASE_BRANCH tracks the release-v2.X branch associated with the current dev branch.
+# When a new dev branch is introduced, the corresponding release branch won't exist until final
+# release. This variable is used in the validation scripts to ensure the dev branch
+# hasn't dropped any released versions tracked by the latest release branch. This
+# should be bumped when the first release in the current RANCHER_RELEASE_LINE is merged
+# into the release branch. Until then, it's normal for this value to be one less than the
+# current dev branch.
+RANCHER_RELEASE_BRANCH="v2.16"
+
+# These should be updated once a new release branch is created, as we
+# typically add and drop a version. This drives what versions are used in
+# the provisioning tests.
+K8S_MINORS="37,36,35"
+
+# The oldest release branch that should run the daily check workflow.
+# Additional branches that should have a daily check performed that are not in the
+# standard dev-v2.x and release-v2.x naming convention should be added directly to
+# .github/workflows/daily-version-check.yml.
+OLDEST_DAILY_CHECK="v2.9"
+
+# LAST_COMMUNITY_RANCHER specifies the final version of the given release line
+# which produces a community build. This should be bumped when a new release line
+# is created, and when a release line transitions to prime-only.
+LAST_COMMUNITY_RANCHER="v2.17.99"
+
+# Additional environment variables can be added to override the settings retrieved
+# from Rancher. For example, to force NVME runners you can set
+
+V2PROV_RUNNER_FAMILY="c6id"
+
+# This pattern can be used for any of the environment variables used by the
+# provisioning tests that are prefixed with `V2PROV`.
+# N.B: This pattern influences every test and shard at once, per-shard and
+# per-test configurations require a change in rancher/rancher.
+
+
+# The cattle-cluster-agent image to use when running provisioning tests.
+# The latest release line should use `head`, others should pin to the respective
+# release line.
+export CATTLE_AGENT_IMAGE=${CATTLE_AGENT_IMAGE:-rancher/rancher-agent:head}
+
 if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
     DIRTY="-dirty"
 fi
 
-COMMIT=$(git rev-parse --short HEAD)
+COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
 
 GIT_TAG=$(git tag -l --contains HEAD | head -n 1)
 if [[ "$GITHUB_EVENT_NAME" = "push" && "$GITHUB_REF_TYPE" = "tag" ]]; then
@@ -18,7 +70,7 @@ else
 fi
 
 if [ -z "$ARCH" ]; then
-    ARCH=$(go env GOHOSTARCH)
+    ARCH=$(go env GOHOSTARCH 2>/dev/null || echo amd64)
 fi
 
 SUFFIX="-${ARCH}"

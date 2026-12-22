@@ -39,7 +39,7 @@ When KDM is being released for a new minor version of Rancher (e.g. `v2.10.0`, `
 
 + Ensure that all provisioning tests are utilizing the correct version of Rancher and the correct Kubernetes version range. Ideally this will have been done during the creation of the dev branch, however this should be double checked to ensure that CI functions properly upon release
    + Example: https://github.com/rancher/kontainer-driver-metadata/pull/1553
-+ Update the [Daily Released Version Check](../.github/workflows/daily-version-check.yml) to include the new release line pair in the matrix, so the cron job will check versions for this new release line.
++ The [Daily Released Version Check](../.github/workflows/daily-version-check.yml) checks release lines from `OLDEST_DAILY_CHECK` through `RANCHER_RELEASE_LINE` in [`scripts/version`](../scripts/version). Add nonstandard release lines to `additional_branches` in the workflow.
   + Note that GitHub runs scheduled workflows (cron jobs) only on the **default branch**, which means changes in this branch will not take effect until it becomes the default branch of the repository.
   + You can always manually trigger the workflow from the **Actions** tab in the GitHub UI.
 + The `release-v2.x` branch will not exist yet. To ensure that all versions are correctly included, raise a preview PR against the prior release branch (e.g `dev-v2.10` against `release-v2.9`). **Do not merge this PR**
@@ -61,24 +61,9 @@ A couple of example PRs to help:
 
 ## Prime configuration variables
 
-When preparing a new KDM release line (or advancing an existing one), update the prime-related variables used by CI/test scripts to correctly detect prime and select a prime-published agent image:
+Set `LAST_COMMUNITY_RANCHER` in [`scripts/version`](../scripts/version) to the last Rancher server version that ships a community build on this line. The provisioning workflow passes it to the test container, where it is compared with the channel entry’s `minChannelServerVersion` to decide if a K8s release is **prime-only**.
 
-```yaml
-# .github/workflows/provisioning-tests.yaml
-- name: Provisioning Operations tests
-  run: |
-    docker run --rm \
-      -v ${{ github.workspace }}:/go/src/github.com/rancher/kontainer-driver-metadata \
-      ... \
-      kdm-ci provisioning-tests | tee ./build/provtest_output.txt
-  env:
-    LAST_COMMUNITY_RANCHER: v2.9.3
-    # ...existing env...
-```
-
-**What to update each release:**
-
-* **`LAST_COMMUNITY_RANCHER`** — Set to the cutoff Rancher server version for *community* builds on this line. This is compared to a channel entry’s `minChannelServerVersion` to decide if a K8s release is **prime-only**.
+Set `CATTLE_AGENT_IMAGE` in the same script. Use `rancher/rancher-agent:head` for the latest release line and pin the tag to the corresponding release line on older branches.
 
 **Where these are used:** KDM CI/test scripts (e.g., `scripts/prime-route`, `scripts/provisioning-tests`) referenced by Rancher provisioning tests.
 
