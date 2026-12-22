@@ -2,14 +2,45 @@
 
 # This script compares two Rancher metadata branches and checks if there are any
 # RKE2 or K3s versions present in the release branch but missing in the dev branch.
+# It is also capable of generating a GHA matrix to power workflows which call this script.
 #
 # Usage:
 #   ./check-versions.sh <dev-branch> <release-branch>
+#   ./check-versions.sh --matrix <min-version> <max-version>
 #
-# Example:
+# Examples:
 #   ./check-versions.sh dev-v2.12 release-v2.12
+#   ./check-versions.sh --matrix v2.9 v2.16  # inclusive range as compact JSON
 
 set -euo pipefail
+
+if [[ "${1:-}" == "--matrix" ]]; then
+  if [[ $# -ne 3 ]]; then
+    echo "Usage: $0 --matrix <min-version> <max-version>" >&2
+    exit 1
+  fi
+  version_pattern='^v2\.(0|[1-9][0-9]*)$'
+  if [[ ! "$2" =~ $version_pattern || ! "$3" =~ $version_pattern ]]; then
+    echo "Error: Both matrix bounds must be in v2.X format (e.g. v2.9)." >&2
+    exit 1
+  fi
+
+  exec jq -cn --argjson min "${2#v2.}" --argjson max "${3#v2.}" '
+    # Keep the exclusive endpoint ($max + 1) within the safe integer range.
+    if $min >= 9007199254740991 or $max >= 9007199254740991 then
+      error("Matrix version bounds are too large")
+    elif $min > $max then
+      error("Minimum version must not exceed maximum version")
+    elif $max - $min >= 256 then
+      error("A GitHub Actions matrix cannot contain more than 256 jobs")
+    else
+      {include: [range($min; $max + 1) | {
+        dev_branch: "dev-v2.\(.)",
+        release_branch: "release-v2.\(.)"
+      }]}
+    end
+  '
+fi
 
 # Check dependencies
 for cmd in jq curl; do

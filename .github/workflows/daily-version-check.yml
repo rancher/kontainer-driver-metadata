@@ -12,8 +12,34 @@ on:
 permissions: {}
 
 jobs:
+  setup_matrix:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      matrix: ${{ steps.generate.outputs.matrix }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - name: Generate Version Check Matrix
+        id: generate
+        shell: bash
+        run: |
+          source ./scripts/version
+          additional_branches=(
+            v2.11-rke-extended-life
+          )
+          matrix=$(./scripts/check-versions.sh --matrix "$OLDEST_DAILY_CHECK" "$RANCHER_RELEASE_LINE" | jq -c '
+            .include += ($ARGS.positional | map({
+              dev_branch: "dev-\(.)",
+              release_branch: "release-\(.)"
+            }))
+          ' --args "${additional_branches[@]}")
+          printf 'matrix=%s\n' "$matrix" >> "$GITHUB_OUTPUT"
+
   check_released_versions:
     name: Compare ${{ matrix.dev_branch }} vs ${{ matrix.release_branch }}
+    needs: setup_matrix
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -22,27 +48,7 @@ jobs:
       # fail-fast: false ensures that if one branch check fails,
       # the checks for other branches will still run to completion.
       fail-fast: false
-      matrix:
-        include:
-          # The list needs to be adjusted when a new release line is available
-          - dev_branch: dev-v2.9
-            release_branch: release-v2.9
-          - dev_branch: dev-v2.10
-            release_branch: release-v2.10
-          - dev_branch: dev-v2.11
-            release_branch: release-v2.11
-          - dev_branch: dev-v2.12
-            release_branch: release-v2.12
-          - dev_branch: dev-v2.13
-            release_branch: release-v2.13
-          - dev_branch: dev-v2.14
-            release_branch: release-v2.14
-          - dev_branch: dev-v2.15
-            release_branch: release-v2.15
-          - dev_branch: dev-v2.16
-            release_branch: release-v2.16
-          - dev_branch: dev-v2.11-rke-extended-life
-            release_branch: release-v2.11-rke-extended-life
+      matrix: ${{ fromJSON(needs.setup_matrix.outputs.matrix) }}
 
     steps:
       - name: Checkout Repository
